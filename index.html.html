@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Divyamaan — Personal Log</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#080c12;--bg2:#0d1219;--card:#111720;--card2:#161e2b;
+  --border:rgba(255,255,255,0.06);--border2:rgba(255,255,255,0.11);
+  --text:#e8e4dc;--muted:#5a6478;--muted2:#8492a6;
+  --gold:#c9a84c;--amber:#e8934a;--coral:#e06060;--teal:#4ab8c9;--green:#5cb88a;--purple:#9b72cf;
+  --rule:rgba(201,168,76,0.15);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{
+  background:var(--bg);color:var(--text);font-family:'IBM Plex Sans',sans-serif;
+  background-image:linear-gradient(rgba(255,255,255,0.012) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.012) 1px,transparent 1px);
+  background-size:28px 28px;
+}
+.app{display:flex;flex-direction:column;height:100vh;height:100dvh}
+.screen{flex:1;overflow-y:auto;overflow-x:hidden;padding-bottom:90px;display:none}
+.screen.active{display:block}
+::-webkit-scrollbar{width:0}
+
+/* NAV */
+.nav{
+  position:fixed;bottom:0;left:0;right:0;z-index:200;
+  background:rgba(8,12,18,0.97);backdrop-filter:blur(24px);
+  border-top:1px solid var(--border2);
+  display:grid;grid-template-columns:repeat(5,1fr);
+  padding:8px 0 max(10px,env(safe-area-inset-bottom));
+}
+.nav-item{display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:4px 0;transition:all 0.2s}
+.nav-icon{font-size:19px;line-height:1}
+.nav-label{font-size:9px;font-family:'IBM Plex Mono',monospace;letter-spacing:0.5px;color:var(--muted);text-transform:uppercase;transition:color 0.2s}
+.nav-item.active .nav-label{color:var(--gold)}
+.nav-item.active .nav-icon{filter:drop-shadow(0 0 5px rgba(201,168,76,0.7))}
+
+/* SHARED */
+.pg-header{
+  padding:52px 20px 16px;border-bottom:1px solid var(--rule);
+  position:sticky;top:0;z-index:50;
+  background:linear-gradient(180deg,var(--bg) 65%,transparent);
+}
+.pg-eyebrow{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:3px}
+.pg-title{font-family:'Playfair Display',serif;font-size:26px;font-weight:700;color:var(--text);line-height:1.2}
+.pg-sub{font-size:12px;color:var(--muted2);margin-top:3px}
+.sec{padding:0 20px}
+.sec-title{
+  font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:1.5px;
+  text-transform:uppercase;color:var(--muted);margin:22px 0 10px;
+  display:flex;align-items:center;gap:8px;
+}
+.sec-title::after{content:'';flex:1;height:1px;background:var(--rule)}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:8px}
+.card-gold{border-color:rgba(201,168,76,0.2)}
+.pill{display:inline-block;padding:2px 8px;border-radius:99px;font-size:10px;font-family:'IBM Plex Mono',monospace;letter-spacing:0.3px;font-weight:500}
+.pill-gold  {background:rgba(201,168,76,0.15);color:var(--gold)}
+.pill-amber {background:rgba(232,147,74,0.15);color:var(--amber)}
+.pill-coral {background:rgba(224,96,96,0.15); color:var(--coral)}
+.pill-teal  {background:rgba(74,184,201,0.15);color:var(--teal)}
+.pill-green {background:rgba(92,184,138,0.15);color:var(--green)}
+.pill-purple{background:rgba(155,114,207,0.15);color:var(--purple)}
+.pill-muted {background:rgba(90,100,120,0.2); color:var(--muted2)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;padding:12px 18px;border-radius:11px;border:none;cursor:pointer;font-family:'IBM Plex Sans',sans-serif;font-size:14px;font-weight:600;transition:all 0.2s;width:100%}
+.btn:active{transform:scale(0.97);opacity:0.85}
+.btn-primary{background:linear-gradient(135deg,var(--gold),var(--amber));color:#000}
+.btn-ghost{background:var(--card2);border:1px solid var(--border2);color:var(--muted2)}
+.btn-sm{padding:9px 14px;font-size:13px;border-radius:9px}
+.btn-coral{background:rgba(224,96,96,0.15);border:1px solid rgba(224,96,96,0.25);color:var(--coral)}
+input,textarea,select{
+  width:100%;background:var(--card2);border:1px solid var(--border2);border-radius:10px;
+  padding:10px 13px;color:var(--text);font-family:'IBM Plex Sans',sans-serif;font-size:14px;outline:none;transition:border-color 0.2s;
+}
+input:focus,textarea:focus,select:focus{border-color:rgba(201,168,76,0.4)}
+input::placeholder,textarea::placeholder{color:var(--muted)}
+select option{background:var(--card2)}
+textarea{resize:none;min-height:72px}
+.form-row{margin-bottom:12px}
+.form-label{font-size:11px;color:var(--muted2);font-family:'IBM Plex Mono',monospace;letter-spacing:0.5px;margin-bottom:5px;display:block}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+
+/* MODAL */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,0.78);z-index:300;display:flex;align-items:flex-end;opacity:0;pointer-events:none;transition:opacity 0.25s}
+.overlay.open{opacity:1;pointer-events:all}
+.modal{width:100%;background:#111720;border-radius:22px 22px 0 0;padding:22px 20px max(40px,calc(env(safe-area-inset-bottom)+20px));transform:translateY(100%);transition:transform 0.3s cubic-bezier(0.32,1.2,0.64,1);border-top:1px solid var(--border2);max-height:90vh;overflow-y:auto}
+.overlay.open .modal{transform:translateY(0)}
+.modal-handle{width:34px;height:4px;background:var(--border2);border-radius:99px;margin:0 auto 18px}
+.modal-title{font-family:'Playfair Display',serif;font-size:18px;font-weight:700;margin-bottom:4px}
+.modal-sub{font-size:12px;color:var(--muted2);margin-bottom:18px}
+
+/* TOAST */
+.toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%) translateY(16px);background:var(--green);color:#000;font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:500;padding:9px 18px;border-radius:99px;opacity:0;pointer-events:none;transition:all 0.3s;white-space:nowrap;z-index:500}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ═══════════════════════════════════════════
+   TODAY SCREEN
+═══════════════════════════════════════════ */
+.today-hero{
+  padding:52px 20px 14px;
+  position:sticky;top:0;z-index:50;
+  background:linear-gradient(180deg,var(--bg) 68%,transparent);
+}
+.today-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px}
+.today-greeting{font-family:'Playfair Display',serif;font-size:24px;font-weight:700;line-height:1.25}
+.today-date{font-size:11px;color:var(--muted2);margin-top:2px}
+.clock{font-family:'IBM Plex Mono',monospace;font-size:22px;color:var(--gold);letter-spacing:1px;font-weight:500}
+
+.mode-row{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;margin-bottom:12px;scrollbar-width:none}
+.mode-row::-webkit-scrollbar{display:none}
+.mode-btn{padding:7px 13px;border-radius:99px;border:1px solid var(--border2);background:var(--card);color:var(--muted2);font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.5px;white-space:nowrap;cursor:pointer;transition:all 0.2s;flex-shrink:0}
+.mode-btn.active{background:var(--gold);border-color:var(--gold);color:#000;font-weight:600}
+.mode-btn.court-holiday{background:rgba(224,96,96,0.15);border-color:rgba(224,96,96,0.3);color:var(--coral)}
+.mode-btn.court-holiday.active{background:var(--coral);border-color:var(--coral);color:#fff}
+
+.streak-strip{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:10px 13px;margin-bottom:0}
+.streak-num{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:var(--gold);line-height:1}
+.streak-col{flex:1}
+.streak-lbl{font-size:11px;color:var(--muted2)}
+.sdots{display:flex;gap:3px}
+.sdot{width:6px;height:6px;border-radius:50%;background:var(--card2);border:1px solid var(--border2);transition:all 0.3s}
+.sdot.done{background:var(--gold);border-color:var(--gold)}
+.sdot.today{background:var(--green);border-color:var(--green);box-shadow:0 0 4px rgba(92,184,138,0.5)}
+.log-btn{font-family:'IBM Plex Mono',monospace;font-size:10px;padding:6px 11px;border-radius:99px;border:1px solid rgba(92,184,138,0.4);background:rgba(92,184,138,0.08);color:var(--green);cursor:pointer;white-space:nowrap;transition:all 0.2s}
+.log-btn.done{background:rgba(92,184,138,0.2);border-color:var(--green)}
+.log-btn:active{transform:scale(0.95)}
+
+.prog-wrap{padding:10px 20px 0}
+.prog-meta{display:flex;justify-content:space-between;margin-bottom:4px}
+.prog-lbl{font-size:10px;color:var(--muted);font-family:'IBM Plex Mono',monospace;letter-spacing:0.3px}
+.prog-val{font-size:10px;color:var(--gold);font-family:'IBM Plex Mono',monospace}
+.prog-bar{height:2px;background:var(--card2);border-radius:99px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--amber));border-radius:99px;transition:width 0.4s}
+
+/* Timeline */
+.timeline{padding:0 20px}
+.tl-block{display:flex;gap:12px;margin-bottom:5px}
+.tl-tc{width:52px;flex-shrink:0;padding-top:13px;text-align:right}
+.tl-t{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:0.3px}
+.tl-line{width:1px;flex-shrink:0;background:var(--border2);position:relative;margin:0 6px}
+.tl-dot{width:7px;height:7px;border-radius:50%;background:var(--card2);border:1.5px solid var(--border2);position:absolute;left:50%;top:15px;transform:translateX(-50%);transition:all 0.3s}
+.tl-block.now .tl-dot{background:var(--gold);border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,168,76,0.2)}
+.tl-block.now .tl-t{color:var(--gold)}
+.tl-card{flex:1;background:var(--card);border:1px solid var(--border);border-radius:13px;padding:11px 13px;margin-bottom:4px;cursor:pointer;transition:all 0.2s;user-select:none}
+.tl-block.now .tl-card{border-color:rgba(201,168,76,0.25);background:rgba(201,168,76,0.035)}
+.tl-block.blk-done .tl-card{opacity:0.35}
+.tl-block.blk-done .tl-title{text-decoration:line-through;color:var(--muted)}
+.tl-tag{display:inline-block;margin-bottom:5px}
+.tl-title{font-size:14px;font-weight:600;color:var(--text);line-height:1.3;margin-bottom:4px}
+.now-chip{display:inline-flex;align-items:center;background:var(--gold);color:#000;font-family:'IBM Plex Mono',monospace;font-size:8px;font-weight:600;letter-spacing:1px;padding:2px 7px;border-radius:99px;margin-left:6px;vertical-align:middle;animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.45}}
+.tl-tasks{display:flex;flex-direction:column;gap:3px;margin-top:4px}
+.tl-task{display:flex;gap:7px;font-size:12px;color:var(--muted2);line-height:1.4;align-items:flex-start}
+.tl-tdot{width:4px;height:4px;border-radius:50%;background:var(--muted);flex-shrink:0;margin-top:5px}
+.tl-tdot.custom{background:var(--amber)}
+.tl-tdot.chore{background:var(--teal)}
+.add-blk-btn{display:inline-flex;align-items:center;gap:4px;margin-top:7px;padding:3px 9px;border-radius:99px;border:1px dashed rgba(232,147,74,0.3);background:transparent;color:var(--amber);font-size:10px;font-family:'IBM Plex Mono',monospace;cursor:pointer;transition:all 0.2s}
+.add-blk-btn:active{transform:scale(0.95)}
+
+/* tag colours */
+.tag-routine{background:rgba(74,184,201,0.12);color:var(--teal)}
+.tag-food   {background:rgba(232,147,74,0.12);color:var(--amber)}
+.tag-work   {background:rgba(92,184,138,0.12);color:var(--green)}
+.tag-workout{background:rgba(224,96,96,0.12); color:var(--coral)}
+.tag-wind   {background:rgba(155,114,207,0.12);color:var(--purple)}
+.tag-sleep  {background:rgba(90,100,120,0.2); color:var(--muted2)}
+.tag-chore  {background:rgba(74,184,201,0.12);color:var(--teal)}
+.tag-custom {background:rgba(232,147,74,0.12);color:var(--amber)}
+
+/* ═══════════════════════════════════════════
+   WORKOUTS SCREEN
+═══════════════════════════════════════════ */
+.date-scroll{display:flex;gap:7px;overflow-x:auto;padding:14px 20px 6px;scrollbar-width:none}
+.date-scroll::-webkit-scrollbar{display:none}
+.dchip{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:42px;padding:8px 5px;border-radius:11px;border:1px solid var(--border);background:var(--card);cursor:pointer;transition:all 0.2s;flex-shrink:0}
+.dchip.active{background:var(--gold);border-color:var(--gold)}
+.dchip-d{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:0.5px;color:var(--muted);text-transform:uppercase}
+.dchip-n{font-family:'Playfair Display',serif;font-size:17px;font-weight:700;color:var(--text)}
+.dchip.active .dchip-d,.dchip.active .dchip-n{color:#000}
+.dchip.has-data::after{content:'';display:block;width:4px;height:4px;border-radius:50%;background:var(--amber);margin-top:1px}
+.dchip.active.has-data::after{background:#000}
+
+.wo-entry{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:10px}
+.wo-hdr{padding:12px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.wo-hdr-title{font-family:'Playfair Display',serif;font-size:15px;font-weight:600}
+.wo-body{padding:13px 14px}
+.wo-stats{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px}
+.wo-stat{flex:1;min-width:64px;background:var(--card2);border-radius:9px;padding:9px;text-align:center}
+.wo-stat-v{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:var(--gold)}
+.wo-stat-k{font-size:10px;color:var(--muted2);font-family:'IBM Plex Mono',monospace;margin-top:1px;letter-spacing:0.3px}
+.wo-notes{font-size:12px;color:var(--muted2);line-height:1.5;margin-bottom:8px}
+.wo-img{width:100%;border-radius:9px;display:block;margin-top:6px;max-height:180px;object-fit:cover}
+
+/* ═══════════════════════════════════════════
+   COMMITMENTS SCREEN
+═══════════════════════════════════════════ */
+.comm-card{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:13px 14px;margin-bottom:8px}
+.comm-card.urgent{border-color:rgba(224,96,96,0.3)}
+.comm-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:6px}
+.comm-title{font-family:'IBM Plex Sans',sans-serif;font-size:14px;font-weight:600;color:var(--text);line-height:1.3;flex:1}
+.comm-meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.comm-date{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted2)}
+.comm-note{font-size:12px;color:var(--muted2);margin-top:5px;line-height:1.4}
+.del-btn{background:rgba(224,96,96,0.1);border:1px solid rgba(224,96,96,0.2);color:var(--coral);border-radius:7px;padding:5px 10px;font-size:11px;cursor:pointer;font-family:'IBM Plex Sans',sans-serif;flex-shrink:0}
+.done-btn{background:rgba(92,184,138,0.1);border:1px solid rgba(92,184,138,0.2);color:var(--green);border-radius:7px;padding:5px 10px;font-size:11px;cursor:pointer;flex-shrink:0}
+.comm-card.completed{opacity:0.45}
+.comm-card.completed .comm-title{text-decoration:line-through}
+
+/* ═══════════════════════════════════════════
+   SUMMARY SCREEN
+═══════════════════════════════════════════ */
+.week-nav{display:flex;align-items:center;justify-content:space-between;padding:14px 20px 0}
+.week-lbl{font-family:'Playfair Display',serif;font-size:16px;font-weight:600}
+.week-arr{background:var(--card);border:1px solid var(--border2);color:var(--muted2);border-radius:8px;padding:6px 12px;font-size:14px;cursor:pointer;transition:all 0.2s}
+.week-arr:active{transform:scale(0.93)}
+.summary-stat{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:14px;text-align:center}
+.sum-val{font-family:'Playfair Display',serif;font-size:28px;font-weight:700;color:var(--gold)}
+.sum-lbl{font-size:11px;color:var(--muted2);font-family:'IBM Plex Mono',monospace;margin-top:3px;letter-spacing:0.3px}
+.day-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border)}
+.day-row:last-child{border-bottom:none}
+.day-row-day{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted2);width:28px;flex-shrink:0}
+.day-row-bar-wrap{flex:1;height:6px;background:var(--card2);border-radius:99px;overflow:hidden}
+.day-row-bar{height:100%;background:linear-gradient(90deg,var(--gold),var(--amber));border-radius:99px;transition:width 0.5s}
+.day-row-val{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted2);width:28px;text-align:right;flex-shrink:0}
+
+/* ═══════════════════════════════════════════
+   LOG SCREEN (add tasks, chores, import)
+═══════════════════════════════════════════ */
+.type-row{display:flex;gap:7px;margin-bottom:14px}
+.type-btn{flex:1;padding:9px;border-radius:10px;border:1px solid var(--border2);background:var(--card);color:var(--muted2);font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:500;letter-spacing:0.5px;text-transform:uppercase;cursor:pointer;text-align:center;transition:all 0.2s}
+.type-btn.active{border-color:var(--gold);background:rgba(201,168,76,0.12);color:var(--gold)}
+.day-pills{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.dpill{padding:5px 10px;border-radius:99px;border:1px solid var(--border2);background:var(--card);color:var(--muted2);font-family:'IBM Plex Mono',monospace;font-size:10px;cursor:pointer;transition:all 0.2s}
+.dpill.active{border-color:var(--amber);background:rgba(232,147,74,0.15);color:var(--amber)}
+.chore-toggle{display:flex;align-items:center;gap:10px;padding:11px 13px;background:var(--card2);border:1px solid var(--border2);border-radius:10px;cursor:pointer;margin-bottom:12px;transition:all 0.2s}
+.chore-toggle.on{border-color:rgba(74,184,201,0.4);background:rgba(74,184,201,0.08)}
+.chore-toggle-icon{font-size:16px}
+.chore-toggle-text{flex:1;font-size:13px;color:var(--muted2)}
+.chore-toggle.on .chore-toggle-text{color:var(--teal)}
+.chore-check{width:18px;height:18px;border-radius:5px;border:1.5px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:12px;transition:all 0.2s}
+.chore-toggle.on .chore-check{background:var(--teal);border-color:var(--teal);color:#fff}
+
+/* holiday import */
+.import-box{background:var(--card2);border:1px solid var(--border2);border-radius:10px;padding:11px 13px;font-size:12px;color:var(--muted2);line-height:1.6;margin-bottom:10px}
+.holiday-chip{display:inline-flex;align-items:center;gap:5px;margin:3px;padding:4px 10px;border-radius:99px;border:1px solid rgba(224,96,96,0.2);background:rgba(224,96,96,0.08);color:var(--coral);font-size:11px;font-family:'IBM Plex Mono',monospace;cursor:pointer}
+.holiday-chip.removed{opacity:0.35;text-decoration:line-through}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- ══ TODAY ══════════════════════════════════════════ -->
+<div class="screen active" id="s-today">
+  <div class="today-hero">
+    <div class="today-top">
+      <div>
+        <div class="today-greeting" id="greeting">Good morning</div>
+        <div class="today-date" id="todayDate">—</div>
+      </div>
+      <div class="clock" id="clock">00:00</div>
+    </div>
+    <div class="mode-row" id="modeRow">
+      <button class="mode-btn active" data-mode="630" onclick="setMode('630')">🏋️ 6:30 PM</button>
+      <button class="mode-btn" data-mode="800" onclick="setMode('800')">🌙 8:00 PM</button>
+      <button class="mode-btn" data-mode="rest" onclick="setMode('rest')">☀️ Rest</button>
+      <button class="mode-btn" data-mode="holiday" id="holidayBtn" onclick="setMode('holiday')">🏛️ Holiday</button>
+    </div>
+    <div class="streak-strip">
+      <div>
+        <div class="streak-num" id="streakNum">0</div>
+        <div class="streak-lbl">day streak 🔥</div>
+      </div>
+      <div style="flex:1">
+        <div class="sdots" id="sdots"></div>
+      </div>
+      <button class="log-btn" id="logDayBtn" onclick="logDay()">Log Today</button>
+    </div>
+  </div>
+  <div class="prog-wrap">
+    <div class="prog-meta">
+      <span class="prog-lbl">Today's blocks</span>
+      <span class="prog-val" id="progVal">0 / 0</span>
+    </div>
+    <div class="prog-bar"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
+  </div>
+  <div class="timeline" id="timeline" style="padding-top:12px"></div>
+</div>
+
+<!-- ══ WORKOUTS ═══════════════════════════════════════ -->
+<div class="screen" id="s-workouts">
+  <div class="pg-header">
+    <div class="pg-eyebrow">Training Log</div>
+    <div class="pg-title">Workouts</div>
+    <div class="pg-sub" id="woDateSub">Select a date</div>
+  </div>
+  <div class="date-scroll" id="woDateScroll"></div>
+  <div class="sec">
+    <div id="woEntries"></div>
+    <button class="btn btn-primary" style="margin-top:4px" onclick="openWoModal()">+ Log Workout / Run</button>
+  </div>
+</div>
+
+<!-- ══ COMMITMENTS ════════════════════════════════════ -->
+<div class="screen" id="s-commitments">
+  <div class="pg-header">
+    <div class="pg-eyebrow">Professional</div>
+    <div class="pg-title">Commitments</div>
+    <div class="pg-sub">Hearings, deadlines, meetings</div>
+  </div>
+  <div class="sec">
+    <div class="sec-title">Upcoming</div>
+    <div id="commList"></div>
+    <button class="btn btn-primary btn-sm" onclick="openCommModal()">+ Add Commitment</button>
+    <div class="sec-title">Completed</div>
+    <div id="commDone"></div>
+  </div>
+</div>
+
+<!-- ══ SUMMARY ════════════════════════════════════════ -->
+<div class="screen" id="s-summary">
+  <div class="pg-header">
+    <div class="pg-eyebrow">Weekly Review</div>
+    <div class="pg-title">Summary</div>
+  </div>
+  <div class="week-nav">
+    <button class="week-arr" onclick="shiftWeek(-1)">←</button>
+    <div class="week-lbl" id="weekLbl">This Week</div>
+    <button class="week-arr" onclick="shiftWeek(1)">→</button>
+  </div>
+  <div class="sec">
+    <div class="sec-title">At a Glance</div>
+    <div class="grid3" style="gap:8px;margin-bottom:8px">
+      <div class="summary-stat"><div class="sum-val" id="sumWorkouts">0</div><div class="sum-lbl">Workouts</div></div>
+      <div class="summary-stat"><div class="sum-val" id="sumStreak">0</div><div class="sum-lbl">Days Logged</div></div>
+      <div class="summary-stat"><div class="sum-val" id="sumComm">0</div><div class="sum-lbl">Commitments</div></div>
+    </div>
+    <div class="sec-title">Days Logged This Week</div>
+    <div class="card" id="weekDayBars"></div>
+    <div class="sec-title">Workouts This Week</div>
+    <div id="sumWoList"></div>
+    <div class="sec-title">Court Holidays This Month</div>
+    <div id="sumHolidays"></div>
+  </div>
+</div>
+
+<!-- ══ LOG / ADD ══════════════════════════════════════ -->
+<div class="screen" id="s-log">
+  <div class="pg-header">
+    <div class="pg-eyebrow">Manage</div>
+    <div class="pg-title">Add & Configure</div>
+  </div>
+  <div class="sec">
+    <div class="sec-title">Add Task</div>
+    <div class="card">
+      <div class="form-row">
+        <label class="form-label">Task description</label>
+        <input id="logTaskText" placeholder="What needs to be done?" />
+      </div>
+      <div class="form-row">
+        <label class="form-label">Which schedule block?</label>
+        <select id="logTaskBlock"></select>
+      </div>
+      <div class="form-row">
+        <label class="form-label">Day type</label>
+        <div class="type-row" id="logTypeRow">
+          <button class="type-btn active" data-t="once" onclick="setLogType('once')">One-off</button>
+          <button class="type-btn" data-t="recur" onclick="setLogType('recur')">Recurring</button>
+        </div>
+      </div>
+      <div id="logOncePick" class="form-row">
+        <label class="form-label">Date</label>
+        <input type="date" id="logDate" />
+      </div>
+      <div id="logRecurPick" style="display:none" class="form-row">
+        <label class="form-label">Repeat on</label>
+        <div class="day-pills">
+          <div class="dpill" data-d="0" onclick="toggleDp(this)">Sun</div>
+          <div class="dpill" data-d="1" onclick="toggleDp(this)">Mon</div>
+          <div class="dpill" data-d="2" onclick="toggleDp(this)">Tue</div>
+          <div class="dpill" data-d="3" onclick="toggleDp(this)">Wed</div>
+          <div class="dpill" data-d="4" onclick="toggleDp(this)">Thu</div>
+          <div class="dpill" data-d="5" onclick="toggleDp(this)">Fri</div>
+          <div class="dpill" data-d="6" onclick="toggleDp(this)">Sat</div>
+        </div>
+      </div>
+      <div class="chore-toggle" id="choreToggle" onclick="toggleChore()">
+        <div class="chore-toggle-icon">🧹</div>
+        <div class="chore-toggle-text">Mark as chore (auto-appears on holidays)</div>
+        <div class="chore-check" id="choreCheck"></div>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="saveLogTask()">Add Task</button>
+    </div>
+
+    <div class="sec-title">Court Holiday Calendar</div>
+    <div class="card">
+      <p style="font-size:12px;color:var(--muted2);margin-bottom:12px;line-height:1.5">Pre-loaded from Rajasthan HC 2026 calendar. Tap a date to toggle it. Use the field below to add more.</p>
+      <div id="holidayChips"></div>
+      <div style="margin-top:12px;display:flex;gap:8px">
+        <input type="date" id="newHolidayDate" style="flex:1" />
+        <button class="btn btn-ghost btn-sm" style="width:auto;padding:10px 14px" onclick="addHoliday()">Add</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="nav">
+  <div class="nav-item active" onclick="goTo('today','s-today')" id="nav-today">
+    <div class="nav-icon">📅</div><div class="nav-label">Today</div>
+  </div>
+  <div class="nav-item" onclick="goTo('workouts','s-workouts')" id="nav-workouts">
+    <div class="nav-icon">💪</div><div class="nav-label">Training</div>
+  </div>
+  <div class="nav-item" onclick="goTo('commitments','s-commitments')" id="nav-commitments">
+    <div class="nav-icon">⚖️</div><div class="nav-label">Court</div>
+  </div>
+  <div class="nav-item" onclick="goTo('summary','s-summary')" id="nav-summary">
+    <div class="nav-icon">📊</div><div class="nav-label">Summary</div>
+  </div>
+  <div class="nav-item" onclick="goTo('log','s-log')" id="nav-log">
+    <div class="nav-icon">✏️</div><div class="nav-label">Add</div>
+  </div>
+</div>
+
+</div><!-- .app -->
+
+<!-- WORKOUT MODAL -->
+<div class="overlay" id="woOverlay" onclick="closeBg(event,'woOverlay')">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Log Workout</div>
+    <div class="modal-sub" id="woModalSub">Logging for selected date</div>
+    <div class="form-row">
+      <label class="form-label">Type</label>
+      <select id="woType">
+        <option>Strength A — Upper + Core</option>
+        <option>Strength B — Lower + Full Body</option>
+        <option>Run</option>
+        <option>Brisk Walk</option>
+        <option>Other</option>
+      </select>
+    </div>
+    <div class="grid2" style="gap:8px;margin-bottom:12px">
+      <div class="form-row" style="margin:0">
+        <label class="form-label">Duration (min)</label>
+        <input type="number" id="woDur" placeholder="35" />
+      </div>
+      <div class="form-row" style="margin:0">
+        <label class="form-label">Distance (km)</label>
+        <input type="number" id="woDist" placeholder="3.0" step="0.1" />
+      </div>
+    </div>
+    <div class="grid2" style="gap:8px;margin-bottom:12px">
+      <div class="form-row" style="margin:0">
+        <label class="form-label">Sets</label>
+        <input type="number" id="woSets" placeholder="4" />
+      </div>
+      <div class="form-row" style="margin:0">
+        <label class="form-label">Pace (min/km)</label>
+        <input type="text" id="woPace" placeholder="7:45" />
+      </div>
+    </div>
+    <div class="form-row">
+      <label class="form-label">Notes</label>
+      <textarea id="woNotes" placeholder="How did it feel? PBs, observations..."></textarea>
+    </div>
+    <div class="form-row">
+      <label class="form-label">Strava screenshot (optional)</label>
+      <input type="file" id="woImg" accept="image/*" style="font-size:13px;padding:8px" />
+    </div>
+    <button class="btn btn-primary" onclick="saveWorkout()">Save Workout</button>
+    <button class="btn btn-ghost" style="margin-top:8px" onclick="closeOverlay('woOverlay')">Cancel</button>
+  </div>
+</div>
+
+<!-- COMMITMENT MODAL -->
+<div class="overlay" id="commOverlay" onclick="closeBg(event,'commOverlay')">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Add Commitment</div>
+    <div class="form-row">
+      <label class="form-label">Title / Description</label>
+      <input id="commTitle" placeholder="e.g. D.B. Civil Writ Petition — Hearing" />
+    </div>
+    <div class="grid2" style="gap:8px;margin-bottom:12px">
+      <div class="form-row" style="margin:0">
+        <label class="form-label">Date</label>
+        <input type="date" id="commDate" />
+      </div>
+      <div class="form-row" style="margin:0">
+        <label class="form-label">Time</label>
+        <input type="time" id="commTime" />
+      </div>
+    </div>
+    <div class="form-row">
+      <label class="form-label">Type</label>
+      <select id="commType">
+        <option>Hearing</option>
+        <option>Deadline / Filing</option>
+        <option>Client Meeting</option>
+        <option>Conference</option>
+        <option>LL.M. — Submission</option>
+        <option>Other</option>
+      </select>
+    </div>
+    <div class="form-row">
+      <label class="form-label">Notes (case no., court, parties)</label>
+      <textarea id="commNote" placeholder="Optional details..."></textarea>
+    </div>
+    <button class="btn btn-primary" onclick="saveCommitment()">Save</button>
+    <button class="btn btn-ghost" style="margin-top:8px" onclick="closeOverlay('commOverlay')">Cancel</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════
+
+// Rajasthan HC 2026 holidays (pre-loaded)
+const HC_HOLIDAYS_2026 = [
+  '2026-01-01','2026-01-26','2026-02-15',
+  '2026-03-02','2026-03-03','2026-03-20','2026-03-21','2026-03-26','2026-03-31',
+  '2026-04-03','2026-04-14',
+  '2026-05-29',
+  '2026-06-01','2026-06-02','2026-06-03','2026-06-04','2026-06-05','2026-06-06',
+  '2026-06-07','2026-06-08','2026-06-09','2026-06-10','2026-06-11','2026-06-12',
+  '2026-06-13','2026-06-14','2026-06-15','2026-06-16','2026-06-17','2026-06-18',
+  '2026-06-19','2026-06-20','2026-06-21','2026-06-22','2026-06-23','2026-06-24',
+  '2026-06-25','2026-06-26','2026-06-27','2026-06-28',
+  '2026-07-26',
+  '2026-08-15','2026-08-26','2026-08-27',
+  '2026-09-01','2026-09-21',
+  '2026-10-02','2026-10-11','2026-10-18','2026-10-19','2026-10-20','2026-10-21',
+  '2026-11-07','2026-11-08','2026-11-09','2026-11-10','2026-11-11','2026-11-12','2026-11-13',
+  '2026-12-24','2026-12-25','2026-12-26','2026-12-27','2026-12-28','2026-12-29','2026-12-30','2026-12-31'
+];
+
+const SCHEDULES = {
+  '630': [
+    {time:'09:00',end:'09:30',tag:'routine',title:'Wake Up & Morning Light',tasks:['No phone for first 5 min','5–10 min natural light — step outside or near window','Drink a glass of water']},
+    {time:'09:30',end:'10:00',tag:'food',title:'Breakfast',tasks:['3–4 eggs OR milk + peanuts','Do not skip — prevents evening hunger']},
+    {time:'10:00',end:'10:40',tag:'routine',title:'Get Ready for Office',tasks:['Shower, get dressed','Leave by 10:45 AM']},
+    {time:'10:45',end:'16:30',tag:'work',title:'Office',tasks:['Court / chambers work','Walking counts — already active']},
+    {time:'16:30',end:'17:00',tag:'routine',title:'Commute Home',tasks:['Decompress — no work scrolling']},
+    {time:'17:00',end:'17:45',tag:'routine',title:'Rest & Reset',tasks:['Change clothes, relax briefly']},
+    {time:'17:45',end:'18:00',tag:'food',title:'Pre-Workout Fuel',tasks:['1 banana — non-negotiable','Hydrate well']},
+    {time:'18:30',end:'19:15',tag:'workout',title:'Workout',tasks:['Mon: Strength A · Wed: Run · Fri: Strength B · Sun: Run','Tired legs? Swap run for brisk walk']},
+    {time:'19:30',end:'20:00',tag:'food',title:'Dinner',tasks:['2 rotis + protein (eggs / paneer / chicken / dal)','Total rotis today: 4–5 max']},
+    {time:'20:00',end:'22:30',tag:'routine',title:'Evening Free Time',tasks:['LL.M. study / reading / leisure']},
+    {time:'22:30',end:'23:30',tag:'wind',title:'Wind Down',tasks:['Dim screens','White noise show: timer 30–45 min, brightness down']},
+    {time:'00:30',end:'01:00',tag:'sleep',title:'Sleep Target',tasks:['Wk1: 3 AM · Wk2: 2:30 · Wk3: 2:00 · Wk4: 1:30 · Wk5+: 12:30','Phone face-down, timer on']},
+  ],
+  '800': [
+    {time:'09:00',end:'09:30',tag:'routine',title:'Wake Up & Morning Light',tasks:['No phone for first 5 min','5–10 min natural light','Water first thing']},
+    {time:'09:30',end:'10:00',tag:'food',title:'Breakfast',tasks:['3–4 eggs OR milk + peanuts','Stabilises hunger — do not skip']},
+    {time:'10:00',end:'10:40',tag:'routine',title:'Get Ready for Office',tasks:['Shower, dressed, leave by 10:45 AM']},
+    {time:'10:45',end:'16:30',tag:'work',title:'Office',tasks:['Court / chambers work']},
+    {time:'16:30',end:'17:00',tag:'routine',title:'Commute Home',tasks:['Decompress']},
+    {time:'17:00',end:'17:30',tag:'food',title:'Afternoon Snack',tasks:['1 Coke Zero OR fruit','Replaces junk — not a meal']},
+    {time:'17:30',end:'19:00',tag:'routine',title:'Rest & Free Time',tasks:['LL.M. / leisure','No strenuous effort before workout']},
+    {time:'19:00',end:'19:30',tag:'food',title:'Pre-Workout Fuel',tasks:['1 banana — non-negotiable','Hydrate well']},
+    {time:'20:00',end:'21:00',tag:'workout',title:'Workout',tasks:['Mon: Strength A · Wed: Run · Fri: Strength B · Sun: Run','Tired legs? Walk briskly — still counts']},
+    {time:'21:15',end:'21:45',tag:'food',title:'Dinner',tasks:['2 rotis + protein source','Total rotis: 4–5 max']},
+    {time:'21:45',end:'23:30',tag:'routine',title:'Evening Free Time',tasks:['Leisure — no intense mental work after 11 PM']},
+    {time:'23:30',end:'00:30',tag:'wind',title:'Wind Down',tasks:['Dim screens','White noise timer: 30–45 min, brightness down']},
+    {time:'01:00',end:'01:30',tag:'sleep',title:'Sleep Target',tasks:['Wk1: 3 AM · Wk2: 2:30 · Wk3: 2:00 · Wk4: 1:30 · Wk5+: 1 AM','Phone face-down, timer on']},
+  ],
+  'rest': [
+    {time:'09:00',end:'09:30',tag:'routine',title:'Wake Up & Morning Light',tasks:['No phone for first 5 min','Morning light — outside if possible','Water first thing']},
+    {time:'09:30',end:'10:00',tag:'food',title:'Breakfast',tasks:['3–4 eggs OR milk + peanuts','Protein matters on rest days too']},
+    {time:'10:00',end:'10:40',tag:'routine',title:'Get Ready',tasks:['Shower, dressed, leave by 10:45 AM or LL.M. study']},
+    {time:'10:45',end:'16:30',tag:'work',title:'Office / Study',tasks:['Court / chambers / LL.M. prep','Daily walking is active recovery']},
+    {time:'16:30',end:'17:00',tag:'routine',title:'Commute Home',tasks:['Walk a little more if energy allows']},
+    {time:'17:00',end:'18:00',tag:'food',title:'Afternoon Snack',tasks:['1 Coke Zero OR fruit']},
+    {time:'18:00',end:'20:00',tag:'routine',title:'Free Time',tasks:['LL.M. / leisure / reading','Light stretch fine — protect recovery']},
+    {time:'20:00',end:'20:30',tag:'food',title:'Dinner',tasks:['2 rotis + protein source','Total rotis: 4–5 max']},
+    {time:'20:30',end:'23:00',tag:'routine',title:'Long Evening',tasks:['Anything you enjoy','Prep for tomorrow if workout follows']},
+    {time:'23:00',end:'00:00',tag:'wind',title:'Wind Down',tasks:['Screens dimmed by 11 PM','White noise show + timer']},
+    {time:'00:30',end:'01:00',tag:'sleep',title:'Sleep Target',tasks:['Rest days = best chance to sleep earlier','Wk1: 3 AM → Wk5+: 12:30 AM']},
+  ],
+  'holiday': [
+    {time:'09:00',end:'09:30',tag:'routine',title:'Wake Up & Morning Light',tasks:['No phone for first 5 min','Morning light — extra time today','Water first thing']},
+    {time:'09:30',end:'10:15',tag:'food',title:'Relaxed Breakfast',tasks:['Proper meal — take your time','Good protein base for the day']},
+    {time:'10:15',end:'11:30',tag:'routine',title:'Morning Free Time',tasks:['Read, study, or leisure','No rush today']},
+    {time:'11:30',end:'13:00',tag:'chore',title:'Chores & Errands',tasks:['[Your chores will appear here automatically]']},
+    {time:'13:00',end:'13:30',tag:'food',title:'Lunch',tasks:['Proper meal — still follow the macro targets']},
+    {time:'13:30',end:'17:00',tag:'routine',title:'Afternoon',tasks:['LL.M. study / leisure / rest','Optional: light workout or walk']},
+    {time:'17:00',end:'17:30',tag:'food',title:'Snack',tasks:['1 Coke Zero OR fruit']},
+    {time:'17:30',end:'20:00',tag:'routine',title:'Evening Free Time',tasks:['Reading / leisure / family time']},
+    {time:'20:00',end:'20:30',tag:'food',title:'Dinner',tasks:['2 rotis + protein source','Total rotis: 4–5 max']},
+    {time:'20:30',end:'23:00',tag:'routine',title:'Long Evening',tasks:['Rest well — tomorrow back to routine']},
+    {time:'23:00',end:'00:30',tag:'wind',title:'Wind Down',tasks:['Holiday = opportunity to sleep earlier','Screens off by 11:30 PM']},
+    {time:'00:30',end:'01:00',tag:'sleep',title:'Sleep Target',tasks:['Target: 12:30 AM or earlier on holidays','Phone face-down, timer on']},
+  ]
+};
+
+// ═══════════════════════════════════════════
+// STATE (in-memory; will move to localStorage on GitHub)
+// ═══════════════════════════════════════════
+let state = {
+  mode: '630',
+  streakDates: [],
+  blocksChecked: {}, // 'YYYY-MM-DD_mode_idx': bool
+  customTasks: [],   // {text, blockIdx, mode, type:'once'|'recur', date?, days?, isChore}
+  workouts: [],      // {date, type, dur, dist, sets, pace, notes, imgData}
+  commitments: [],   // {id, title, date, time, ctype, note, done}
+  holidays: [...HC_HOLIDAYS_2026],
+  weekOffset: 0,
+  selectedWoDate: todayStr(),
+};
+
+// Try to load from localStorage
+try {
+  const saved = localStorage.getItem('divya_planner_v1');
+  if (saved) {
+    const parsed = JSON.parse(saved);
+    Object.assign(state, parsed);
+    // always refresh holidays with HC calendar (merge)
+    HC_HOLIDAYS_2026.forEach(d => { if (!state.holidays.includes(d)) state.holidays.push(d); });
+    state.holidays.sort();
+  }
+} catch(e) {}
+
+function persist() {
+  try { localStorage.setItem('divya_planner_v1', JSON.stringify(state)); } catch(e) {}
+}
+
+// ═══════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════
+function todayStr() { return new Date().toISOString().split('T')[0]; }
+function dateStr(d) { return d.toISOString().split('T')[0]; }
+function timeToMin(t) { const [h,m]=t.split(':').map(Number); return h*60+m; }
+function getNowMin() { const n=new Date(); return n.getHours()*60+n.getMinutes(); }
+function fmt12(t) {
+  const [h,m]=t.split(':').map(Number);
+  return `${h%12||12}:${String(m).padStart(2,'0')} ${h>=12?'PM':'AM'}`;
+}
+function fmtDate(s) {
+  const d=new Date(s+'T00:00:00');
+  return d.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+}
+function showToast(msg) {
+  const t=document.getElementById('toast'); t.textContent=msg;
+  t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2400);
+}
+function isCourtHoliday(dateStr) { return state.holidays.includes(dateStr); }
+function isSunday(dateStr) { return new Date(dateStr+'T00:00:00').getDay()===0; }
+
+// ═══════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════
+function goTo(nav, screen) {
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById(screen).classList.add('active');
+  document.getElementById('nav-'+nav).classList.add('active');
+  if (nav==='workouts') renderWoScreen();
+  if (nav==='summary') renderSummary();
+  if (nav==='log') renderLogScreen();
+  if (nav==='commitments') renderCommitments();
+}
+
+// ═══════════════════════════════════════════
+// TODAY SCREEN
+// ═══════════════════════════════════════════
+function setMode(mode) {
+  state.mode = mode;
+  persist();
+  document.querySelectorAll('.mode-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelector(`[data-mode="${mode}"]`).classList.add('active');
+  renderTimeline();
+  renderProgress();
+}
+
+function autoDetectMode() {
+  const today = todayStr();
+  if (isCourtHoliday(today) || isSunday(today)) {
+    // suggest holiday but don't force — user can override
+    document.getElementById('holidayBtn').classList.add('court-holiday');
+  }
+}
+
+function renderClock() {
+  const now = new Date();
+  const h = String(now.getHours()).padStart(2,'0');
+  const m = String(now.getMinutes()).padStart(2,'0');
+  document.getElementById('clock').textContent = `${h}:${m}`;
+  const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  document.getElementById('todayDate').textContent = `${days[now.getDay()]}, ${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
+  const hr = now.getHours();
+  const greet = hr<12?'Good morning,':hr<17?'Good afternoon,':'Good evening,';
+  document.getElementById('greeting').textContent = `${greet} Divyamaan`;
+}
+
+function logDay() {
+  const today = todayStr();
+  if (state.streakDates.includes(today)) { showToast('Already logged today ✓'); return; }
+  state.streakDates.push(today); state.streakDates.sort();
+  persist(); renderStreak(); showToast('🔥 Day logged! Keep going.');
+}
+
+function calcStreak() {
+  if (!state.streakDates.length) return 0;
+  const today = new Date(); today.setHours(0,0,0,0);
+  const last = new Date(state.streakDates[state.streakDates.length-1]+'T00:00:00');
+  if ((today-last)/86400000>1) return 0;
+  let streak=0, check=new Date(today);
+  for (let i=state.streakDates.length-1;i>=0;i--) {
+    const d=new Date(state.streakDates[i]+'T00:00:00');
+    const exp=new Date(check);
+    if (d.getTime()===exp.getTime()) { streak++; check.setDate(check.getDate()-1); }
+    else break;
+  }
+  return streak;
+}
+
+function renderStreak() {
+  const s = calcStreak();
+  document.getElementById('streakNum').textContent = s;
+  const today = todayStr(), logged = state.streakDates.includes(today);
+  const btn = document.getElementById('logDayBtn');
+  btn.textContent = logged ? '✓ Logged' : 'Log Today';
+  btn.classList.toggle('done', logged);
+  let html = '';
+  for (let i=6;i>=0;i--) {
+    const d=new Date(); d.setDate(d.getDate()-i);
+    const ds=dateStr(d);
+    const cls = ds===today?'today':(state.streakDates.includes(ds)?'done':'');
+    html += `<div class="sdot ${cls}"></div>`;
+  }
+  document.getElementById('sdots').innerHTML = html;
+}
+
+function getCustomForBlock(mode, idx) {
+  const today = todayStr(), dow = new Date().getDay();
+  return state.customTasks.filter(t => {
+    if (t.mode !== mode && t.mode !== 'all') return false;
+    if (t.blockIdx !== idx) return false;
+    if (t.type==='once') return t.date===today;
+    if (t.type==='recur') return t.days&&t.days.includes(dow);
+    return false;
+  });
+}
+
+function getChoresForToday() {
+  const today = todayStr(), dow = new Date().getDay();
+  return state.customTasks.filter(t => {
+    if (!t.isChore) return false;
+    if (t.type==='once') return t.date===today;
+    if (t.type==='recur') return t.days&&t.days.includes(dow);
+    return false;
+  });
+}
+
+function renderTimeline() {
+  const mode = state.mode;
+  const blocks = [...SCHEDULES[mode]];
+
+  // inject chores into holiday mode
+  if (mode==='holiday') {
+    const chores = getChoresForToday();
+    if (chores.length) {
+      const choreBlock = blocks.find(b=>b.tag==='chore');
+      if (choreBlock) choreBlock.tasks = chores.map(c=>c.text);
+    }
+  }
+
+  const nowMin = getNowMin();
+  let nowIdx = -1;
+  for (let i=0;i<blocks.length;i++) {
+    const s=timeToMin(blocks[i].time), e=timeToMin(blocks[i].end);
+    const ae=e<s?e+1440:e;
+    if (nowMin>=s&&nowMin<ae){nowIdx=i;break;}
+  }
+  if (nowIdx===-1) for(let i=blocks.length-1;i>=0;i--){if(timeToMin(blocks[i].time)<=nowMin){nowIdx=i;break;}}
+
+  const today = todayStr();
+  let html = '';
+  blocks.forEach((b,i) => {
+    const ck = `${today}_${mode}_${i}`;
+    const isDone = !!state.blocksChecked[ck];
+    const isNow = i===nowIdx && !isDone;
+    const cls = isDone?'blk-done':(isNow?'now':'');
+    const badge = isNow?'<span class="now-chip">NOW</span>':'';
+    const builtIn = b.tasks.map(t=>`<div class="tl-task"><div class="tl-tdot"></div><div>${t}</div></div>`).join('');
+    const cTasks = mode!=='holiday' ? getCustomForBlock(mode,i) : [];
+    const cHtml = cTasks.map(t=>`<div class="tl-task"><div class="tl-tdot ${t.isChore?'chore':'custom'}"></div><div>${t.text}</div></div>`).join('');
+    const tagCls = `pill pill-${b.tag==='routine'?'teal':b.tag==='food'?'amber':b.tag==='work'?'green':b.tag==='workout'?'coral':b.tag==='wind'?'purple':b.tag==='chore'?'teal':'muted'}`;
+    html += `<div class="tl-block ${cls}" onclick="toggleBlock('${ck}')">
+      <div class="tl-tc"><div class="tl-t">${fmt12(b.time)}</div></div>
+      <div class="tl-line"><div class="tl-dot"></div></div>
+      <div class="tl-card">
+        <span class="tl-tag ${tagCls}">${b.tag}</span>
+        <div class="tl-title">${b.title}${badge}</div>
+        <div class="tl-tasks">${builtIn}${cHtml}</div>
+        <button class="add-blk-btn" onclick="quickAddToBlock(${i},event)">＋ Add task</button>
+      </div></div>`;
+  });
+  document.getElementById('timeline').innerHTML = html;
+}
+
+function toggleBlock(ck) {
+  state.blocksChecked[ck] = !state.blocksChecked[ck];
+  persist(); renderTimeline(); renderProgress();
+}
+
+function renderProgress() {
+  const mode = state.mode, today = todayStr();
+  const total = SCHEDULES[mode].length;
+  let done = 0;
+  for (let i=0;i<total;i++) { if (state.blocksChecked[`${today}_${mode}_${i}`]) done++; }
+  document.getElementById('progVal').textContent = `${done} / ${total}`;
+  document.getElementById('progFill').style.width = `${(done/total)*100}%`;
+}
+
+// quick add from timeline
+function quickAddToBlock(idx, e) {
+  e.stopPropagation();
+  // populate log screen and jump to it
+  goTo('log','s-log');
+  document.getElementById('logTaskBlock').value = idx;
+  document.getElementById('logDate').value = todayStr();
+  showToast('Fill in the task details below');
+}
+
+// ═══════════════════════════════════════════
+// WORKOUTS SCREEN
+// ═══════════════════════════════════════════
+function renderWoScreen() {
+  renderWoDateScroll();
+  renderWoEntries();
+  const d = new Date(state.selectedWoDate+'T00:00:00');
+  document.getElementById('woDateSub').textContent = d.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'});
+}
+
+function renderWoDateScroll() {
+  const days=['Su','Mo','Tu','We','Th','Fr','Sa'];
+  let html='';
+  for (let i=13;i>=0;i--) {
+    const d=new Date(); d.setDate(d.getDate()-i);
+    const ds=dateStr(d);
+    const hasData = state.workouts.some(w=>w.date===ds);
+    const active = ds===state.selectedWoDate?'active':'';
+    const hd = hasData?'has-data':'';
+    html+=`<div class="dchip ${active} ${hd}" onclick="selectWoDate('${ds}')">
+      <div class="dchip-d">${days[d.getDay()]}</div>
+      <div class="dchip-n">${d.getDate()}</div>
+    </div>`;
+  }
+  document.getElementById('woDateScroll').innerHTML=html;
+}
+
+function selectWoDate(ds) {
+  state.selectedWoDate=ds; persist();
+  renderWoScreen();
+}
+
+function renderWoEntries() {
+  const entries = state.workouts.filter(w=>w.date===state.selectedWoDate);
+  if (!entries.length) {
+    document.getElementById('woEntries').innerHTML='<div style="font-size:13px;color:var(--muted);text-align:center;padding:24px 0">No workouts logged for this date.</div>';
+    return;
+  }
+  let html='';
+  entries.forEach((w,i)=>{
+    const tagCls = w.type.includes('Run')||w.type.includes('Walk')?'coral':'amber';
+    html+=`<div class="wo-entry">
+      <div class="wo-hdr">
+        <div class="wo-hdr-title">${w.type}</div>
+        <span class="pill pill-${tagCls}">${w.date}</span>
+      </div>
+      <div class="wo-body">
+        <div class="wo-stats">
+          ${w.dur?`<div class="wo-stat"><div class="wo-stat-v">${w.dur}</div><div class="wo-stat-k">min</div></div>`:''}
+          ${w.dist?`<div class="wo-stat"><div class="wo-stat-v">${w.dist}</div><div class="wo-stat-k">km</div></div>`:''}
+          ${w.sets?`<div class="wo-stat"><div class="wo-stat-v">${w.sets}</div><div class="wo-stat-k">sets</div></div>`:''}
+          ${w.pace?`<div class="wo-stat"><div class="wo-stat-v">${w.pace}</div><div class="wo-stat-k">min/km</div></div>`:''}
+        </div>
+        ${w.notes?`<div class="wo-notes">${w.notes}</div>`:''}
+        ${w.imgData?`<img class="wo-img" src="${w.imgData}" alt="Strava" />`:''}
+        <button class="del-btn" onclick="deleteWorkout(${state.workouts.indexOf(w)})">Delete</button>
+      </div></div>`;
+  });
+  document.getElementById('woEntries').innerHTML=html;
+}
+
+function openWoModal() {
+  document.getElementById('woModalSub').textContent=`Logging for ${fmtDate(state.selectedWoDate)}`;
+  document.getElementById('woDur').value='';
+  document.getElementById('woDist').value='';
+  document.getElementById('woSets').value='';
+  document.getElementById('woPace').value='';
+  document.getElementById('woNotes').value='';
+  document.getElementById('woImg').value='';
+  document.getElementById('woOverlay').classList.add('open');
+}
+
+function saveWorkout() {
+  const type=document.getElementById('woType').value;
+  const dur=document.getElementById('woDur').value;
+  const dist=document.getElementById('woDist').value;
+  const sets=document.getElementById('woSets').value;
+  const pace=document.getElementById('woPace').value;
+  const notes=document.getElementById('woNotes').value;
+  const imgFile=document.getElementById('woImg').files[0];
+  if (imgFile) {
+    const reader=new FileReader();
+    reader.onload=e=>{
+      state.workouts.push({date:state.selectedWoDate,type,dur,dist,sets,pace,notes,imgData:e.target.result});
+      persist(); closeOverlay('woOverlay'); renderWoScreen(); showToast('💪 Workout saved!');
+    };
+    reader.readAsDataURL(imgFile);
+  } else {
+    state.workouts.push({date:state.selectedWoDate,type,dur,dist,sets,pace,notes,imgData:null});
+    persist(); closeOverlay('woOverlay'); renderWoScreen(); showToast('💪 Workout saved!');
+  }
+}
+
+function deleteWorkout(idx) {
+  state.workouts.splice(idx,1); persist(); renderWoScreen(); showToast('Deleted');
+}
+
+// ═══════════════════════════════════════════
+// COMMITMENTS SCREEN
+// ═══════════════════════════════════════════
+function renderCommitments() {
+  const upcoming = state.commitments.filter(c=>!c.done).sort((a,b)=>a.date.localeCompare(b.date));
+  const done = state.commitments.filter(c=>c.done).sort((a,b)=>b.date.localeCompare(a.date));
+  const typeColor={Hearing:'coral','Deadline / Filing':'amber','Client Meeting':'teal','Conference':'teal','LL.M. — Submission':'purple',Other:'muted'};
+  function renderList(arr) {
+    if (!arr.length) return '<div style="font-size:13px;color:var(--muted);padding:12px 0">None yet.</div>';
+    return arr.map(c=>{
+      const tc=typeColor[c.ctype]||'muted';
+      const urgent=c.date<=todayStr()&&!c.done?'urgent':'';
+      const doneClass=c.done?'completed':'';
+      return `<div class="comm-card ${urgent} ${doneClass}">
+        <div class="comm-top">
+          <div class="comm-title">${c.title}</div>
+          <div style="display:flex;gap:5px;flex-shrink:0">
+            ${!c.done?`<button class="done-btn" onclick="markCommDone('${c.id}')">✓</button>`:''}
+            <button class="del-btn" onclick="deleteComm('${c.id}')">✕</button>
+          </div>
+        </div>
+        <div class="comm-meta">
+          <span class="pill pill-${tc}">${c.ctype}</span>
+          <span class="comm-date">${fmtDate(c.date)}${c.time?' · '+c.time:''}</span>
+        </div>
+        ${c.note?`<div class="comm-note">${c.note}</div>`:''}
+      </div>`;
+    }).join('');
+  }
+  document.getElementById('commList').innerHTML=renderList(upcoming);
+  document.getElementById('commDone').innerHTML=renderList(done);
+}
+
+function openCommModal() {
+  document.getElementById('commTitle').value='';
+  document.getElementById('commDate').value=todayStr();
+  document.getElementById('commTime').value='';
+  document.getElementById('commNote').value='';
+  document.getElementById('commOverlay').classList.add('open');
+}
+
+function saveCommitment() {
+  const title=document.getElementById('commTitle').value.trim();
+  if (!title){showToast('Enter a title');return;}
+  state.commitments.push({
+    id:Date.now().toString(),
+    title,
+    date:document.getElementById('commDate').value,
+    time:document.getElementById('commTime').value,
+    ctype:document.getElementById('commType').value,
+    note:document.getElementById('commNote').value,
+    done:false
+  });
+  persist(); closeOverlay('commOverlay'); renderCommitments(); showToast('⚖️ Commitment saved!');
+}
+
+function markCommDone(id) {
+  const c=state.commitments.find(x=>x.id===id);
+  if(c){c.done=true;persist();renderCommitments();showToast('✓ Marked complete');}
+}
+
+function deleteComm(id) {
+  state.commitments=state.commitments.filter(x=>x.id!==id);
+  persist(); renderCommitments(); showToast('Deleted');
+}
+
+// ═══════════════════════════════════════════
+// SUMMARY SCREEN
+// ═══════════════════════════════════════════
+function shiftWeek(dir) {
+  state.weekOffset+=dir; persist(); renderSummary();
+}
+
+function getWeekDates(offset) {
+  const now=new Date(); now.setHours(0,0,0,0);
+  const day=now.getDay();
+  const monday=new Date(now); monday.setDate(now.getDate()-((day+6)%7)+offset*7);
+  return Array.from({length:7},(_,i)=>{ const d=new Date(monday); d.setDate(monday.getDate()+i); return dateStr(d); });
+}
+
+function renderSummary() {
+  const week=getWeekDates(state.weekOffset);
+  const startD=new Date(week[0]+'T00:00:00');
+  const endD=new Date(week[6]+'T00:00:00');
+  const fmtShort=d=>new Date(d+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short'});
+  document.getElementById('weekLbl').textContent=`${fmtShort(week[0])} – ${fmtShort(week[6])}`;
+
+  const workoutsThisWeek=state.workouts.filter(w=>week.includes(w.date));
+  const daysLogged=week.filter(d=>state.streakDates.includes(d));
+  const commsThisWeek=state.commitments.filter(c=>week.includes(c.date));
+
+  document.getElementById('sumWorkouts').textContent=workoutsThisWeek.length;
+  document.getElementById('sumStreak').textContent=daysLogged.length;
+  document.getElementById('sumComm').textContent=commsThisWeek.length;
+
+  // day bars
+  const days=['Mo','Tu','We','Th','Fr','Sa','Su'];
+  let barsHtml='';
+  week.forEach((d,i)=>{
+    const logged=state.streakDates.includes(d);
+    const isHoliday=isCourtHoliday(d);
+    const isFuture=d>todayStr();
+    const pct=logged?100:0;
+    barsHtml+=`<div class="day-row">
+      <div class="day-row-day">${days[i]}</div>
+      <div class="day-row-bar-wrap"><div class="day-row-bar" style="width:${pct}%"></div></div>
+      <div class="day-row-val">${isHoliday?'🏛️':isFuture?'—':logged?'✓':'✕'}</div>
+    </div>`;
+  });
+  document.getElementById('weekDayBars').innerHTML=barsHtml||'<div style="color:var(--muted);font-size:12px">No data</div>';
+
+  // workout list
+  document.getElementById('sumWoList').innerHTML=workoutsThisWeek.length
+    ? workoutsThisWeek.map(w=>`<div class="card" style="margin-bottom:6px">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <div style="font-weight:600;font-size:14px">${w.type}</div>
+          <span class="pill pill-gold">${fmtShort(w.date)}</span>
+        </div>
+        <div style="font-size:12px;color:var(--muted2);margin-top:5px">
+          ${[w.dur&&w.dur+'min',w.dist&&w.dist+'km',w.pace&&w.pace+'/km'].filter(Boolean).join(' · ')||'No stats logged'}
+        </div>
+      </div>`).join('')
+    : '<div style="font-size:13px;color:var(--muted);padding:8px 0">No workouts this week.</div>';
+
+  // holidays this month
+  const now=new Date();
+  const thisMonth=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+  const monthHolidays=state.holidays.filter(d=>d.startsWith(thisMonth));
+  document.getElementById('sumHolidays').innerHTML=monthHolidays.length
+    ? `<div class="card">${monthHolidays.map(d=>`<div style="display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--border);font-size:13px"><span>🏛️</span><span>${fmtDate(d)}</span></div>`).join('')}</div>`
+    : '<div style="font-size:13px;color:var(--muted)">No court holidays this month.</div>';
+}
+
+// ═══════════════════════════════════════════
+// LOG / ADD SCREEN
+// ═══════════════════════════════════════════
+let logType='once', isChore=false;
+
+function renderLogScreen() {
+  // populate block selector
+  const sel=document.getElementById('logTaskBlock');
+  sel.innerHTML=Object.entries(SCHEDULES).flatMap(([mode,blocks])=>
+    blocks.map((b,i)=>`<option value="${mode}_${i}">[${mode==='630'?'6:30':mode==='800'?'8PM':mode==='rest'?'Rest':'Holiday'}] ${b.title}</option>`)
+  ).join('');
+  document.getElementById('logDate').value=todayStr();
+  renderHolidayChips();
+}
+
+function setLogType(t) {
+  logType=t;
+  document.querySelectorAll('#logTypeRow .type-btn').forEach(b=>b.classList.toggle('active',b.dataset.t===t));
+  document.getElementById('logOncePick').style.display=t==='once'?'block':'none';
+  document.getElementById('logRecurPick').style.display=t==='recur'?'block':'none';
+}
+
+function toggleDp(el) { el.classList.toggle('active'); }
+
+function toggleChore() {
+  isChore=!isChore;
+  document.getElementById('choreToggle').classList.toggle('on',isChore);
+  document.getElementById('choreCheck').textContent=isChore?'✓':'';
+}
+
+function saveLogTask() {
+  const text=document.getElementById('logTaskText').value.trim();
+  if(!text){showToast('Enter task text');return;}
+  const blockVal=document.getElementById('logTaskBlock').value;
+  const [mode,idxStr]=blockVal.split('_');
+  const idx=parseInt(idxStr);
+  const task={text,mode,blockIdx:idx,type:logType,isChore};
+  if(logType==='once') task.date=document.getElementById('logDate').value;
+  if(logType==='recur') {
+    const days=[...document.querySelectorAll('.dpill.active')].map(d=>parseInt(d.dataset.d));
+    if(!days.length){showToast('Pick at least one day');return;}
+    task.days=days;
+  }
+  state.customTasks.push(task);
+  persist();
+  document.getElementById('logTaskText').value='';
+  showToast('✓ Task added');
+  renderTimeline();
+}
+
+function renderHolidayChips() {
+  const now=new Date().getFullYear();
+  const relevant=state.holidays.filter(d=>d.startsWith(now));
+  document.getElementById('holidayChips').innerHTML=relevant.map(d=>
+    `<span class="holiday-chip" onclick="toggleHoliday('${d}')" id="hchip-${d}">${fmtDate(d)}</span>`
+  ).join('');
+}
+
+function toggleHoliday(d) {
+  const idx=state.holidays.indexOf(d);
+  if(idx!==-1){state.holidays.splice(idx,1);}
+  else{state.holidays.push(d);state.holidays.sort();}
+  persist(); renderHolidayChips(); showToast(idx!==-1?'Holiday removed':'Holiday added');
+}
+
+function addHoliday() {
+  const d=document.getElementById('newHolidayDate').value;
+  if(!d){showToast('Pick a date');return;}
+  if(!state.holidays.includes(d)){state.holidays.push(d);state.holidays.sort();}
+  persist(); renderHolidayChips(); showToast('Holiday added');
+}
+
+// ═══════════════════════════════════════════
+// MODAL HELPERS
+// ═══════════════════════════════════════════
+function closeOverlay(id) { document.getElementById(id).classList.remove('open'); }
+function closeBg(e,id) { if(e.target===document.getElementById(id)) closeOverlay(id); }
+
+// ═══════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════
+function init() {
+  renderClock();
+  renderStreak();
+  renderTimeline();
+  renderProgress();
+  autoDetectMode();
+  setInterval(()=>{ renderClock(); renderTimeline(); renderProgress(); }, 30000);
+}
+
+init();
+</script>
+</body>
+</html>
